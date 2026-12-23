@@ -1,0 +1,75 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lid-hook"
+version = "0.1.0"
+description = "Rootless Linux (systemd-logind) and macOS (IOKit) daemon that runs commands and webhooks on lid-close, pre-sleep, lid-open, and post-wake before Wi-Fi disconnects."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Pulkit Mundra" }]
+requires-python = ">=3.10"
+keywords = [
+    "linux",
+    "macos",
+    "systemd",
+    "logind",
+    "iokit",
+    "lid-close",
+    "suspend",
+    "sleep",
+    "webhook",
+    "automation",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Utilities",
+]
+dependencies = [
+    'tomli>=2.0; python_version < "3.11"',
+    'dbus-fast>=2.24; sys_platform == "linux"',
+]
+
+[project.optional-dependencies]
+dev = [
+    "build>=1.2",
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+lid-hook = "lid_hook.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/pulkitmundra/lid-hook"
+Repository = "https://github.com/pulkitmundra/lid-hook"
+Issues = "https://github.com/pulkitmundra/lid-hook/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lid_hook"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
