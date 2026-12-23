@@ -70,6 +70,21 @@ command = ["bluetoothctl", "disconnect", "AA:BB:CC:DD:EE:FF"]
 timeout_sec = 5.0
 ```
 
+## Real Hardware Trace (Ubuntu, Dell XPS 15 9530)
+
+Measured via transient `systemd --user` units with `journalctl` + `NetworkManager`:
+
+```text
+14:38:18.948  lid_close webhook -> HTTP 200 (9ms), net=true, lid_closed=true
+14:38:18.956  record-net cmd    -> wlp0s20f3 UP 192.168.29.143/24 (7ms)
+14:38:18.9605 NetworkManager    -> sleep requested, begins deactivating wlp0s20f3
+14:38:18.981  pre_sleep         -> deduplicated both hooks (ran 0.04s ago)
+14:38:45.715  lid_open          -> fired + re-acquired handle-lid-switch lock
+14:38:47.134  post_wake         -> fired + re-acquired sleep delay lock
+```
+
+Without holding `handle-lid-switch`, `NetworkManager` started tearing down Wi-Fi within ~100ms of `Lid closed.` on the same laptop. On wake, Wi-Fi took ~6 seconds to reconnect - use `wait_for_network_sec = 10.0` alongside `require_network = true` on `post_wake` webhooks.
+
 ## CLI Commands
 
 - `lid-hook init [--force]` - Create starter `config.toml` (`0600`).
